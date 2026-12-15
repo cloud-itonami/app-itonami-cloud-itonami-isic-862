@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-862
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.outpatientcliniccoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-862")
+  (:iri-base "https://itonami.cloud/ns/outpatient-clinic-coordination#")
+
+  (class :outpatient-clinic-coordination/ClinicRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/requestId)
+    (:required [:outpatient-clinic-coordination/requestId :outpatient-clinic-coordination/patientRef :outpatient-clinic-coordination/serviceCategory :outpatient-clinic-coordination/urgencyLevel :outpatient-clinic-coordination/submittedAt :outpatient-clinic-coordination/isActive])
+    (:invariant "Every ClinicRequest must produce exactly one AdvisorOpinion before governance evaluation begins.")
+    (:meaning "Advisor"))
+
+  (class :outpatient-clinic-coordination/AdvisorOpinion
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/opinionId)
+    (:required [:outpatient-clinic-coordination/opinionId :outpatient-clinic-coordination/recommendation :outpatient-clinic-coordination/confidenceScore :outpatient-clinic-coordination/riskFactors :outpatient-clinic-coordination/generatedAt :outpatient-clinic-coordination/requestId])
+    (:invariant "A GovernanceDecision must be of type commit, hold, request-approval, or approval-rejected; no other decision type is valid.")
+    (:meaning "Governor"))
+
+  (class :outpatient-clinic-coordination/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/decisionId)
+    (:required [:outpatient-clinic-coordination/decisionId :outpatient-clinic-coordination/decisionType :outpatient-clinic-coordination/governorId :outpatient-clinic-coordination/rationale :outpatient-clinic-coordination/decidedAt :outpatient-clinic-coordination/opinionId])
+    (:invariant "Audit ledger entries are append-only; once written, entries must never be modified or deleted.")
+    (:meaning "Ledger"))
+
+  (class :outpatient-clinic-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/entryId)
+    (:required [:outpatient-clinic-coordination/entryId :outpatient-clinic-coordination/eventType :outpatient-clinic-coordination/correlationId :outpatient-clinic-coordination/payloadHash :outpatient-clinic-coordination/appendedAt :outpatient-clinic-coordination/storeBackend :outpatient-clinic-coordination/decisionId])
+    (:invariant "Both MemStore and DatomicStore backends must pass the same store-contract test suite for behavioral equivalence.")
+    (:meaning "Store"))
+
+  (class :outpatient-clinic-coordination/OperationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/phaseId)
+    (:required [:outpatient-clinic-coordination/phaseId :outpatient-clinic-coordination/phaseName :outpatient-clinic-coordination/sequenceOrder :outpatient-clinic-coordination/isTerminal :outpatient-clinic-coordination/requiresCheckpoint :outpatient-clinic-coordination/requestId])
+    (:invariant "The StateGraph must follow the path intake -> advise -> govern -> decide -> (commit | request-approval -> commit | hold) with interrupt-befo")
+    (:meaning "Pipeline"))
+
+  (class :outpatient-clinic-coordination/ApprovalRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:outpatient-clinic-coordination/DomainGovernedArtifact])
+    (:primary-key :outpatient-clinic-coordination/approvalId)
+    (:required [:outpatient-clinic-coordination/approvalId :outpatient-clinic-coordination/escalatedFrom :outpatient-clinic-coordination/approverRole :outpatient-clinic-coordination/status :outpatient-clinic-coordination/resolvedAt :outpatient-clinic-coordination/decisionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A human-in-the-loop approval request created when the Governor escalates an operation via interrupt-before request-approval."))
+
+  (relation :outpatient-clinic-coordination/requestHasOpinion
+    (:from :outpatient-clinic-coordination/ClinicRequest)
+    (:to :outpatient-clinic-coordination/AdvisorOpinion)
+    (:foreign-key :outpatient-clinic-coordination/requestId))
+
+  (relation :outpatient-clinic-coordination/opinionEvaluatedByGovernance
+    (:from :outpatient-clinic-coordination/AdvisorOpinion)
+    (:to :outpatient-clinic-coordination/GovernanceDecision)
+    (:foreign-key :outpatient-clinic-coordination/opinionId))
+
+  (relation :outpatient-clinic-coordination/decisionRecordedInLedger
+    (:from :outpatient-clinic-coordination/GovernanceDecision)
+    (:to :outpatient-clinic-coordination/AuditLedgerEntry)
+    (:foreign-key :outpatient-clinic-coordination/decisionId))
+
+  (relation :outpatient-clinic-coordination/decisionEscalatedToApproval
+    (:from :outpatient-clinic-coordination/GovernanceDecision)
+    (:to :outpatient-clinic-coordination/ApprovalRequest)
+    (:foreign-key :outpatient-clinic-coordination/decisionId))
+
+  (relation :outpatient-clinic-coordination/operationContainsPhase
+    (:from :outpatient-clinic-coordination/ClinicRequest)
+    (:to :outpatient-clinic-coordination/OperationPhase)
+    (:foreign-key :outpatient-clinic-coordination/requestId))
+
+  (action :outpatient-clinic-coordination/submit-clinic-request
+    (:target :outpatient-clinic-coordination/ClinicRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new ClinicRequest and initiates the intake phase of the operation pipeline."))
+
+  (action :outpatient-clinic-coordination/generate-advisor-opinion
+    (:target :outpatient-clinic-coordination/AdvisorOpinion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes the ClinicAdvisor protocol to produce an advisory opinion for a linked clinic request."))
+
+  (action :outpatient-clinic-coordination/record-governance-decision
+    (:target :outpatient-clinic-coordination/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a Governor decision (commit, hold, request-approval, or approval-rejected) for an advisory opinion."))
+
+  (action :outpatient-clinic-coordination/append-audit-entry
+    (:target :outpatient-clinic-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new entry to the append-only audit ledger, ensuring tamper-evident record of all decisions."))
+
+  (action :outpatient-clinic-coordination/create-approval-request
+    (:target :outpatient-clinic-coordination/ApprovalRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a human-in-the-loop approval request when a governance decision requires escalation."))
+
+  (action :outpatient-clinic-coordination/resolve-approval-request
+    (:target :outpatient-clinic-coordination/ApprovalRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an approval request as approved or rejected, enabling checkpoint-based pipeline resume."))
+
+)
