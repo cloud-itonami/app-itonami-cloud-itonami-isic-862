@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ClinicRequest } from './ClinicRequest.js';
+import type { Isic862SchemeEntry } from './Isic862SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace OperationPhase {
+export namespace Isic862Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTerminal'
-    | 'phaseId'
-    | 'phaseName'
-    | 'requestId'
-    | 'requiresCheckpoint'
-    | 'sequenceOrder'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly containingRequest: $SingleLinkAccessor<ClinicRequest>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic862SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +70,39 @@ export namespace OperationPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsTerminal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isTerminal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'ReceiptId'
      */
-    readonly phaseId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'RootCid'
      */
-    readonly requestId: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresCheckpoint'
+     *   display name: 'SchemeEntryId'
      */
-    readonly requiresCheckpoint: $PropType['boolean'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SequenceOrder'
+     *   display name: 'StorageBackend'
      */
-    readonly sequenceOrder: $PropType['integer'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace OperationPhase {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<OperationPhase, OperationPhase.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic862Receipt, Isic862Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OperationPhase.Props = keyof OperationPhase.Props,
-  > = $Osdk.Instance<OperationPhase, OPTIONS, K>;
+    K extends keyof Isic862Receipt.Props = keyof Isic862Receipt.Props,
+  > = $Osdk.Instance<Isic862Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OperationPhase.Props = keyof OperationPhase.Props,
+    K extends keyof Isic862Receipt.Props = keyof Isic862Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface OperationPhase extends $ObjectTypeDefinition {
+export interface Isic862Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'OperationPhase';
-  primaryKeyApiName: 'phaseId';
+  apiName: 'Isic862Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: OperationPhase.ObjectSet;
-    props: OperationPhase.Props;
-    linksType: OperationPhase.Links;
-    strictProps: OperationPhase.StrictProps;
-    requiredProps: 'phaseId';
-    apiName: 'OperationPhase';
-    description: 'A named phase in the clinic operation StateGraph pipeline (intake, advise, govern, decide, commit, hold, request-approval).';
-    displayName: 'Operation Phase';
+    objectSet: Isic862Receipt.ObjectSet;
+    props: Isic862Receipt.Props;
+    linksType: Isic862Receipt.Links;
+    strictProps: Isic862Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic862Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-862.';
+    displayName: 'ISIC-862 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,24 @@ export interface OperationPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingRequest: $ObjectMetadata.Link<ClinicRequest, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic862SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'phaseId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +205,39 @@ export interface OperationPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTerminal'
+       *   display name: 'OntologyVerificationState'
        */
-      isTerminal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'ReceiptId'
        */
-      phaseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'RootCid'
        */
-      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresCheckpoint'
+       *   display name: 'SchemeEntryId'
        */
-      requiresCheckpoint: $PropertyDef<'boolean', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SequenceOrder'
+       *   display name: 'StorageBackend'
        */
-      sequenceOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface OperationPhase extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.OperationPhase';
+    rid: 'ri.Isic862Receipt';
     status: 'ACTIVE';
-    titleProperty: 'phaseId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const OperationPhase = {
+export const Isic862Receipt = {
   type: 'object',
-  apiName: 'OperationPhase',
+  apiName: 'Isic862Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'phaseId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.OperationPhase',
+    rid: 'ri.Isic862Receipt',
   },
-} satisfies OperationPhase & { internalDoNotUseMetadata: { rid: string } } as OperationPhase;
+} satisfies Isic862Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic862Receipt;
