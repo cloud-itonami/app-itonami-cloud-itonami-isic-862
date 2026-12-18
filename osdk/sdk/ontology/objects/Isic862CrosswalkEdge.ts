@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AdvisorOpinion } from './AdvisorOpinion.js';
-import type { OperationPhase } from './OperationPhase.js';
+import type { Isic862ConceptNode } from './Isic862ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ClinicRequest {
+export namespace Isic862CrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'patientRef'
-    | 'requestId'
-    | 'serviceCategory'
-    | 'submittedAt'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
-    | 'urgencyLevel'
     | 'validationDigest';
 
   export interface Links {
-    readonly opinions: AdvisorOpinion.ObjectSet;
-    readonly phases: OperationPhase.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic862ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -64,33 +82,33 @@ export namespace ClinicRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MappingRelation'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PatientRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly patientRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ServiceCategory'
+     *   display name: 'TargetConceptCode'
      */
-    readonly serviceCategory: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,47 +118,41 @@ export namespace ClinicRequest {
     /**
      *   property status: active
      *
-     *   display name: 'UrgencyLevel'
-     */
-    readonly urgencyLevel: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ClinicRequest, ClinicRequest.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic862CrosswalkEdge, Isic862CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ClinicRequest.Props = keyof ClinicRequest.Props,
-  > = $Osdk.Instance<ClinicRequest, OPTIONS, K>;
+    K extends keyof Isic862CrosswalkEdge.Props = keyof Isic862CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic862CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ClinicRequest.Props = keyof ClinicRequest.Props,
+    K extends keyof Isic862CrosswalkEdge.Props = keyof Isic862CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ClinicRequest extends $ObjectTypeDefinition {
+export interface Isic862CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ClinicRequest';
-  primaryKeyApiName: 'requestId';
+  apiName: 'Isic862CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ClinicRequest.ObjectSet;
-    props: ClinicRequest.Props;
-    linksType: ClinicRequest.Links;
-    strictProps: ClinicRequest.StrictProps;
-    requiredProps: 'requestId';
-    apiName: 'ClinicRequest';
-    description: 'An incoming outpatient coordination request that enters the intake pipeline for triage and routing.';
-    displayName: 'Clinic Request';
+    objectSet: Isic862CrosswalkEdge.ObjectSet;
+    props: Isic862CrosswalkEdge.Props;
+    linksType: Isic862CrosswalkEdge.Links;
+    strictProps: Isic862CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic862CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-862 concepts to external registries.';
+    displayName: 'ISIC-862 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,42 @@ export interface ClinicRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      opinions: $ObjectMetadata.Link<AdvisorOpinion, true>;
-      phases: $ObjectMetadata.Link<OperationPhase, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic862ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'requestId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,33 +217,33 @@ export interface ClinicRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MappingRelation'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PatientRef'
+       *   display name: 'OntologyVerificationState'
        */
-      patientRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestId'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ServiceCategory'
+       *   display name: 'TargetConceptCode'
        */
-      serviceCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'TargetSchemeCode'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,31 +253,25 @@ export interface ClinicRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrgencyLevel'
-       */
-      urgencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ClinicRequest';
+    rid: 'ri.Isic862CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'requestId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ClinicRequest = {
+export const Isic862CrosswalkEdge = {
   type: 'object',
-  apiName: 'ClinicRequest',
+  apiName: 'Isic862CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'requestId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ClinicRequest',
+    rid: 'ri.Isic862CrosswalkEdge',
   },
-} satisfies ClinicRequest & { internalDoNotUseMetadata: { rid: string } } as ClinicRequest;
+} satisfies Isic862CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic862CrosswalkEdge;
